@@ -1,5 +1,7 @@
 # ZCode 接入 Command Code（Windows 版）
 
+[English](#english)
+
 把 ZCode 桌面端（Windows）通过本地代理接入 [Command Code](https://api.commandcode.ai)：
 
 ```
@@ -64,3 +66,74 @@ scripts\start-cmdcode-proxy.cmd
 
 - `credentials.local.json` / `namemap.json` 已被 `.gitignore` 排除，**不要提交到 git、不要外传**；密钥可在 Command Code 平台轮换。
 - `ConnectionResetError` 堆栈出现在日志里是客户端取消请求时的正常噪音，不是故障。
+
+---
+
+## English
+
+# Connect ZCode to Command Code (Windows)
+
+Connect the ZCode desktop app (Windows) to [Command Code](https://api.commandcode.ai) through a local proxy:
+
+```
+ZCode ──► 127.0.0.1:8799 (cmdcode-proxy, Python) ──► https://api.commandcode.ai
+```
+
+> The ChatGPT/Codex bridge is a **separate project**: this repository only handles the Command Code channel (port 8799); the Codex channel lives in `zcode-codex-windows-bridge`. This repository contains code and redacted templates only, **no real API keys**.
+
+## Why a local proxy?
+
+ZCode's MCP tool names look like `mcp__plugin_<plugin>_<service>__<tool>`, and some exceed OpenAI's 64-character limit. Tolerant upstreams accept them, but strict ones (e.g. Meta Muse Ember) reject the whole request with a 400. The proxy replaces over-long tool names with a short `tl_<md5-10>` name on the way out and restores the original names on the way back (including SSE streams). The mapping is persisted in `cmdcode-proxy/namemap.json`.
+
+## Repository layout
+
+```
+cmdcode-proxy/
+  proxy.py            forwarding + long-name shortening/restoring (incl. SSE); listens on 127.0.0.1:8799
+  namemap.json        long-name -> tl_<hash> persistent mapping (runtime state, gitignored; recreated automatically if missing)
+scripts/
+  start-cmdcode-proxy.cmd   start the proxy (logs to logs\)
+  proxy-launch.vbs          launch the proxy hidden (no window; used by the watchdog)
+  watchdog.ps1              patrols port 8799 every 5s and revives it if down (mutex singleton)
+  watchdog-launch.vbs       launch the watchdog hidden
+zcode-config/providers.redacted.json  redacted provider + model-rules template (apiKey replaced)
+```
+
+## Prerequisites
+
+1. Register and sign in to [Command Code](https://api.commandcode.ai) and obtain an API key
+2. Python 3.9+ (the proxy has zero dependencies)
+3. ZCode desktop app (Windows edition)
+
+## 1. Start the proxy
+
+Manually:
+
+```
+scripts\start-cmdcode-proxy.cmd
+```
+
+Equivalent to `python cmdcode-proxy\proxy.py 8799` (auto-detects `python` / `py`).
+
+Recommended for always-on use (autostart at logon + auto-revival): put a shortcut in `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\` pointing at `scripts\watchdog-launch.vbs`. The watchdog launches the proxy hidden via explorer delegation — no taskbar icon, no window that can be accidentally closed.
+
+## 2. Configure the provider in ZCode
+
+| Field | Value |
+|---|---|
+| Name | `Command Code` |
+| Type | API Key |
+| Interface | `openai-chat-completions` |
+| Base URL | `http://127.0.0.1:8799/provider/v1` |
+| API Key | your Command Code key |
+
+Copy the models and parameters from `manualProviderModelRules` in `zcode-config/providers.redacted.json` (`meta/muse-ember-1.1:free`, `stealth/crux-alpha:free`, `subquadratic/subq-savant-1.4:free`).
+
+## 3. Verify
+
+Send a short message to test a model, or request `http://127.0.0.1:8799/provider/v1/models` and check for HTTP 200. Logs: `logs\cmdcode-proxy.log`.
+
+## Security notes
+
+- `credentials.local.json` / `namemap.json` are excluded via `.gitignore` — **never commit them or share them**; keys can be rotated on the Command Code platform.
+- `ConnectionResetError` tracebacks in the log are normal noise when a client cancels a request, not a failure.

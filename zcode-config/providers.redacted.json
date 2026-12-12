@@ -1,0 +1,125 @@
+{
+  "_note": "脱敏模板（仅 Command Code 部分）：apiKey 已替换为 PASTE_YOUR_KEY_HERE，真实密钥见你本地的 credentials.local.json（单独保管，不要外传）。规则结构与实际配置一致。",
+  "commandcode": {
+    "providerId": "commandcode",
+    "providerName": "Command Code",
+    "enabled": true,
+    "config": {
+      "group": "standard-personal",
+      "access": {
+        "type": "api-key",
+        "apiKey": "PASTE_YOUR_KEY_HERE(len=93)"
+      },
+      "api": {
+        "type": "openai-chat-completions",
+        "baseUrl": "http://127.0.0.1:8799/provider/v1"
+      },
+      "personalModelIds": [
+        "meta/muse-ember-1.1:free",
+        "stealth/crux-alpha:free",
+        "subquadratic/subq-savant-1.4:free"
+      ],
+      "modelOrder": [
+        "meta/muse-ember-1.1:free",
+        "stealth/crux-alpha:free",
+        "subquadratic/subq-savant-1.4:free"
+      ],
+      "visibility": "visible"
+    }
+  },
+  "manualProviderModelRules": [
+    {
+      "modelId": "meta/muse-ember-1.1:free",
+      "config": {
+        "enabled": true,
+        "properties": {
+          "contextWindow": 1048576,
+          "supportsJsonSchemaOutput": false,
+          "supportsNativeWebSearch": false,
+          "supportsMidConversationSystem": false,
+          "inputFormat": {
+            "supportsImage": true,
+            "supportsVideo": false,
+            "supportsPdf": true
+          }
+        },
+        "optionSpecs": {
+          "reasoningLevel": {
+            "values": [
+              "disabled",
+              "enabled"
+            ],
+            "map": "{}"
+          },
+          "maxOutputTokens": {
+            "max": 128000
+          }
+        }
+      },
+      "providerId": "commandcode"
+    },
+    {
+      "modelId": "stealth/crux-alpha:free",
+      "config": {
+        "enabled": true,
+        "properties": {
+          "contextWindow": 1048576,
+          "supportsJsonSchemaOutput": false,
+          "supportsNativeWebSearch": false,
+          "supportsMidConversationSystem": false,
+          "inputFormat": {
+            "supportsImage": true,
+            "supportsVideo": false,
+            "supportsPdf": false
+          }
+        },
+        "optionSpecs": {
+          "reasoningLevel": {
+            "values": [
+              "disabled",
+              "enabled"
+            ],
+            "map": "{}"
+          },
+          "maxOutputTokens": {
+            "max": 128000
+          }
+        }
+      },
+      "providerId": "commandcode"
+    },
+    {
+      "modelId": "subquadratic/subq-savant-1.4:free",
+      "config": {
+        "enabled": true,
+        "properties": {
+          "contextWindow": 4194304,
+          "supportsJsonSchemaOutput": false,
+          "supportsNativeWebSearch": false,
+          "supportsMidConversationSystem": false,
+          "inputFormat": {
+            "supportsImage": true,
+            "supportsVideo": false,
+            "supportsPdf": false
+          }
+        },
+        "optionSpecs": {
+          "reasoningLevel": {
+            "values": [
+              "disabled",
+              "enabled"
+            ],
+            "map": "{}"
+          },
+          "maxOutputTokens": {
+            "max": 128000
+          }
+        }
+      },
+      "providerId": "commandcode"
+    }
+  ],
+  "providerOrder": [
+    "commandcode"
+  ]
+}

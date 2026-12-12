@@ -1,0 +1,11 @@
+# Runtime state (generated locally, never commit)
+cmdcode-proxy/namemap.json
+logs/
+
+# Real secrets -- NEVER commit
+zcode-config/credentials.local.json
+*.local.json
+
+# Python noise
+__pycache__/
+*.pyc
